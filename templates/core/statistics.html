@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block title %}Statistika{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-gray-800">📊 Tizim Statistikasi</h1>
+    <span class="badge bg-secondary fs-6">{{ stats.total_schedules }} jadval</span>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Talabalar</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_students }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <span style="font-size: 2rem;">👨‍🎓</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">O'qituvchilar</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_teachers }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <span style="font-size: 2rem;">👨‍🏫</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Fakultetlar</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_faculties }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <span style="font-size: 2rem;">🏛️</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Faol Jadvallar</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_schedules }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <span style="font-size: 2rem;">📅</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Faculty Statistics -->
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">🏛️ Fakultetlar bo'yicha Statistika</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Fakultet</th>
+                                <th>👨‍🎓 Talabalar</th>
+                                <th>👨‍🏫 O'qituvchilar</th>
+                                <th>👥 Guruhlar</th>
+                                <th>📚 Fanlar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for faculty in faculty_stats %}
+                                <tr>
+                                    <td><strong>{{ faculty.name }}</strong></td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ faculty.student_count }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">{{ faculty.teacher_count }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ faculty.group_count }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning">{{ faculty.lesson_count }}</span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- System Overview -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">� Tizim Ko'rsatkichlari</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6 text-center border-right">
+                        <div class="h1 font-weight-bold text-primary">{{ stats.total_groups }}</div>
+                        <div class="text-sm text-gray-600">Guruhlar</div>
+                    </div>
+                    <div class="col-6 text-center">
+                        <div class="h1 font-weight-bold text-success">{{ stats.total_rooms }}</div>
+                        <div class="text-sm text-gray-600">Xonalar</div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-6 text-center border-right">
+                        <div class="h1 font-weight-bold text-info">{{ stats.total_lessons }}</div>
+                        <div class="text-sm text-gray-600">Fanlar</div>
+                    </div>
+                    <div class="col-6 text-center">
+                        <div class="h1 font-weight-bold text-warning">{{ stats.total_schedules }}</div>
+                        <div class="text-sm text-gray-600">Jadvallar</div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-12 text-center">
+                        <h5 class="text-muted">Tizim Holati</h5>
+                        <div class="alert alert-success">
+                            <strong>✅ Barcha tizimlar ishlayapti</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Room Utilization -->
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">🏫 Xonalar</h6>
+            </div>
+            <div class="card-body">
+                {% if room_stats %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Xona</th>
+                                    <th>Turi</th>
+                                    <th>Sig'im</th>
+                                    <th>Foydalanish</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for room in room_stats %}
+                                    <tr>
+                                        <td><strong>{{ room.number }}</strong></td>
+                                        <td><small>{{ room.get_room_type_display }}</small></td>
+                                        <td><small>{{ room.capacity }} o'rin</small></td>
+                                        <td>
+                                            <span class="badge bg-primary">
+                                                {{ room.usage_count|default:0 }} dars
+                                            </span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">Xonalar haqida ma'lumot yo'q</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">⚡ Tezkor Harakatlar</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% if user.is_superuser or user.role == 'admin' %}
+                        <div class="col-12 mb-3">
+                            <a href="/admin/" class="btn btn-primary btn-block w-100">
+                                🛠️ Django Admin
+                            </a>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <a href="{% url 'dashboard:admin' %}" class="btn btn-success btn-block w-100">
+                                📊 Admin Dashboard
+                            </a>
+                        </div>
+                    {% endif %}
+                    <div class="col-12 mb-3">
+                        <a href="{% url 'dashboard:calendar' %}" class="btn btn-info btn-block w-100">
+                            📅 Jadval Kalendari
+                        </a>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <a href="{% url 'core:search' %}" class="btn btn-warning btn-block w-100">
+                            🔍 Qidiruv Tizimi
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Fakultetlar Boshqaruvi - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">🏛️ Fakultetlar Boshqaruvi</h1>
+        <p class="mb-0 text-muted">Fakultetlarni ko'rish, qo'shish, tahrirlash va o'chirish</p>
+    </div>
+    <div>
+        <a href="{% url 'dashboard:admin_manage' %}" class="btn btn-secondary me-2">
+            ← Boshqarish Paneli
+        </a>
+        <a href="{% url 'dashboard:faculty_add' %}" class="btn btn-primary">
+            + Yangi Fakultet
+        </a>
+    </div>
+</div>
+
+<!-- Faculties Table -->
+<div class="card shadow">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Fakultetlar Ro'yxati</h6>
+    </div>
+    <div class="card-body">
+        {% if faculties %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Fakultet Nomi</th>
+                            <th>O'qituvchilar</th>
+                            <th>Talabalar</th>
+                            <th>Guruhlar</th>
+                            <th>Fanlar</th>
+                            <th>Yaratilgan</th>
+                            <th>Amallar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for faculty in faculties %}
+                            <tr>
+                                <td class="text-center">{{ faculty.id }}</td>
+                                <td>
+                                    <strong>{{ faculty.name }}</strong>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-info">{{ faculty.teacher_count }}</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">{{ faculty.student_count }}</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-warning">{{ faculty.group_count }}</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-danger">{{ faculty.lesson_count }}</span>
+                                </td>
+                                <td class="text-center">
+                                    <small class="text-muted">{{ faculty.created_at|date:"d.m.Y" }}</small>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'dashboard:faculty_edit' faculty.pk %}" 
+                                           class="btn btn-sm btn-outline-primary" title="Tahrirlash">
+                                            ✏️
+                                        </a>
+                                        <a href="{% url 'dashboard:faculty_delete' faculty.pk %}" 
+                                           class="btn btn-sm btn-outline-danger" title="O'chirish">
+                                            🗑️
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+                <nav aria-label="Fakultetlar sahifalash">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">Birinchi</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Oldingi</a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Sahifa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Keyingi</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Oxirgi</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info text-center">
+                <h5>📋 Fakultetlar topilmadi</h5>
+                <p>Hozircha hech qanday fakultet mavjud emas.</p>
+                <a href="{% url 'dashboard:faculty_add' %}" class="btn btn-primary">
+                    + Birinchi fakultetni qo'shing
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Info Card -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">ℹ️ Ma'lumot</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Fakultet haqida:</h6>
+                        <ul class="list-unstyled">
+                            <li>• Har bir fakultetga o'qituvchilar biriktiriladi</li>
+                            <li>• Fakultetlar bo'yicha guruhlar tashkil etiladi</li>
+                            <li>• Fakultetda o'qitiladigan fanlar belgilanadi</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Amallar:</h6>
+                        <ul class="list-unstyled">
+                            <li>• ✏️ - Fakultetni tahrirlash</li>
+                            <li>• 🗑️ - Fakultetni o'chirish</li>
+                            <li>• 📊 - Statistikalar ko'rish</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

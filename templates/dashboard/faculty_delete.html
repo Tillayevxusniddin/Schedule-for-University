@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}Fakultetni O'chirish - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">🗑️ Fakultetni O'chirish</h1>
+        <p class="mb-0 text-muted">Fakultetni butunlay o'chirish tasdiqi</p>
+    </div>
+    <div>
+        <a href="{% url 'dashboard:faculty_list' %}" class="btn btn-secondary">
+            ← Fakultetlar Ro'yxati
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-xl-8 col-lg-10">
+        <!-- Warning Alert -->
+        <div class="alert alert-danger" role="alert">
+            <h5 class="alert-heading">⚠️ Diqqat!</h5>
+            <p>Siz "<strong>{{ faculty.name }}</strong>" fakultetini butunlay o'chirmoqchisiz.</p>
+            <hr>
+            <p class="mb-0">Bu amal qaytarib bo'lmaydi va barcha bog'liq ma'lumotlar ham o'chiriladi.</p>
+        </div>
+
+        <!-- Faculty Information -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">🏛️ O'chiriladigan Fakultet Ma'lumotlari</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th>Fakultet nomi:</th>
+                                <td><strong>{{ faculty.name }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Yaratilgan sana:</th>
+                                <td>{{ faculty.created_at|date:"d.m.Y H:i" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Oxirgi o'zgarish:</th>
+                                <td>{{ faculty.updated_at|date:"d.m.Y H:i" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>📊 Bog'liq Ma'lumotlar:</h6>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="text-center p-2 border rounded mb-2">
+                                    <div class="h5 text-info">{{ related_objects.teachers }}</div>
+                                    <small class="text-muted">O'qituvchilar</small>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-center p-2 border rounded mb-2">
+                                    <div class="h5 text-success">{{ related_objects.students }}</div>
+                                    <small class="text-muted">Talabalar</small>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-center p-2 border rounded mb-2">
+                                    <div class="h5 text-warning">{{ related_objects.groups }}</div>
+                                    <small class="text-muted">Guruhlar</small>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-center p-2 border rounded mb-2">
+                                    <div class="h5 text-danger">{{ related_objects.lessons }}</div>
+                                    <small class="text-muted">Fanlar</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Impact Warning -->
+        {% if related_objects.teachers > 0 or related_objects.students > 0 or related_objects.groups > 0 or related_objects.lessons > 0 %}
+            <div class="card border-warning mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="m-0 font-weight-bold">⚠️ O'chirish Ta'siri</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Bu fakultetni o'chirish quyidagi ta'sirlarni keltirib chiqaradi:</strong></p>
+                    <ul class="list-unstyled">
+                        {% if related_objects.teachers > 0 %}
+                            <li>🔸 <strong>{{ related_objects.teachers }}</strong> ta o'qituvchi boshqa fakultetga o'tkazilishi yoki o'chirilishi kerak</li>
+                        {% endif %}
+                        {% if related_objects.students > 0 %}
+                            <li>🔸 <strong>{{ related_objects.students }}</strong> ta talaba boshqa fakultetga o'tkazilishi yoki o'chirilishi kerak</li>
+                        {% endif %}
+                        {% if related_objects.groups > 0 %}
+                            <li>🔸 <strong>{{ related_objects.groups }}</strong> ta guruh o'chiriladi</li>
+                        {% endif %}
+                        {% if related_objects.lessons > 0 %}
+                            <li>🔸 <strong>{{ related_objects.lessons }}</strong> ta fan o'chiriladi</li>
+                        {% endif %}
+                    </ul>
+                    <div class="alert alert-warning mt-3">
+                        <small>
+                            <strong>Tavsiya:</strong> Avval bog'liq ma'lumotlarni boshqa fakultetlarga o'tkazing yoki alohida o'chiring.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Confirmation Form -->
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-danger">🔐 Tasdiqlash</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="confirm" required>
+                            <label class="form-check-label" for="confirm">
+                                Men bu fakultetni va unga bog'liq barcha ma'lumotlarni o'chirishni tasdiqlayaman
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'dashboard:faculty_list' %}" class="btn btn-secondary">
+                            ❌ Bekor qilish
+                        </a>
+                        <a href="{% url 'dashboard:faculty_edit' faculty.pk %}" class="btn btn-warning">
+                            ✏️ O'rniga tahrirlash
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            🗑️ Ha, o'chirish
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Safety Tips -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">🛡️ Xavfsizlik Maslahatlari</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>O'chirishdan oldin:</h6>
+                        <ul class="list-unstyled">
+                            <li>• Ma'lumotlarni zaxiralang</li>
+                            <li>• Bog'liq obyektlarni tekshiring</li>
+                            <li>• Boshqa administratorlar bilan maslahatlashing</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Alternativ yechimlar:</h6>
+                        <ul class="list-unstyled">
+                            <li>• Fakultetni tahrirlash</li>
+                            <li>• Vaqtincha faolsizlantirish</li>
+                            <li>• Ma'lumotlarni boshqa fakultetga o'tkazish</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if action == 'add' %}
+        Yangi Guruh Qo'shish
+    {% else %}
+        Guruhni Tahrirlash
+    {% endif %} - Admin Panel
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">
+            {% if action == 'add' %}
+                ➕ Yangi Guruh Qo'shish
+            {% else %}
+                ✏️ Guruhni Tahrirlash
+            {% endif %}
+        </h1>
+        <p class="mb-0 text-muted">
+            {% if action == 'add' %}
+                Yangi guruh ma'lumotlarini kiriting
+            {% else %}
+                Guruh ma'lumotlarini o'zgartiring
+            {% endif %}
+        </p>
+    </div>
+    <div>
+        <a href="{% url 'dashboard:group_list' %}" class="btn btn-secondary">
+            ← Guruhlar Ro'yxati
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-xl-8 col-lg-10">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    👥 Guruh Ma'lumotlari
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Guruh Nomi <span class="text-danger">*</span></label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="name" 
+                                       name="name" 
+                                       value="{% if group %}{{ group.name }}{% endif %}"
+                                       placeholder="Masalan: IT-21"
+                                       required>
+                                <div class="form-text">Guruhning nomi (masalan: IT-21, EKO-22)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="course_year" class="form-label">Kurs <span class="text-danger">*</span></label>
+                                <select class="form-select" id="course_year" name="course_year" required>
+                                    <option value="">Kursni tanlang</option>
+                                    <option value="1" {% if group and group.course_year == 1 %}selected{% endif %}>1-kurs</option>
+                                    <option value="2" {% if group and group.course_year == 2 %}selected{% endif %}>2-kurs</option>
+                                    <option value="3" {% if group and group.course_year == 3 %}selected{% endif %}>3-kurs</option>
+                                    <option value="4" {% if group and group.course_year == 4 %}selected{% endif %}>4-kurs</option>
+                                </select>
+                                <div class="form-text">Guruh qaysi kursda o'qiydi</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="faculty" class="form-label">Fakultet <span class="text-danger">*</span></label>
+                        <select class="form-select" id="faculty" name="faculty" required>
+                            <option value="">Fakultetni tanlang</option>
+                            {% for faculty in faculties %}
+                                <option value="{{ faculty.id }}" 
+                                        {% if group and group.faculty.id == faculty.id %}selected{% endif %}>
+                                    {{ faculty.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Guruh qaysi fakultetga tegishli</div>
+                    </div>
+                    
+                    {% if group %}
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Yaratilgan Sana</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       value="{{ group.created_at|date:'d.m.Y H:i' }}" 
+                                       readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Oxirgi O'zgarish</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       value="{{ group.updated_at|date:'d.m.Y H:i' }}" 
+                                       readonly>
+                            </div>
+                        </div>
+                        
+                        <!-- Statistics for existing group -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <h6>📊 Guruh Statistikasi</h6>
+                                <div class="row">
+                                    <div class="col-sm-4">
+                                        <div class="text-center p-3 border rounded">
+                                            <div class="h4 text-success">{{ group.students.count }}</div>
+                                            <small class="text-muted">Talabalar soni</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="text-center p-3 border rounded">
+                                            <div class="h4 text-info">{{ group.schedules.count }}</div>
+                                            <small class="text-muted">Dars jadvallari</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="text-center p-3 border rounded">
+                                            <div class="h4 text-warning">{{ group.course_year }}</div>
+                                            <small class="text-muted">Kurs</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent students if available -->
+                        {% if group.students.exists %}
+                            <div class="mb-3">
+                                <h6>👨‍🎓 Guruhdagi Talabalar (so'nggi 5ta)</h6>
+                                <div class="list-group">
+                                    {% for student in group.students.all|slice:":5" %}
+                                        <div class="list-group-item">
+                                            <div class="d-flex w-100 justify-content-between">
+                                                <h6 class="mb-1">{{ student.first_name }} {{ student.last_name }}</h6>
+                                                <small>{{ student.user.username }}</small>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                    {% if group.students.count > 5 %}
+                                        <div class="list-group-item text-center text-muted">
+                                            ... va yana {{ group.students.count|add:"-5" }} ta talaba
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'dashboard:group_list' %}" class="btn btn-secondary">
+                            Bekor qilish
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            {% if action == 'add' %}
+                                ➕ Qo'shish
+                            {% else %}
+                                💾 Saqlash
+                            {% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Help Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">💡 Maslahatlar</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Guruh nomi uchun maslahatlar:</h6>
+                        <ul class="list-unstyled">
+                            <li>• Qisqa va tushunarli nom qo'ying</li>
+                            <li>• Fakultet qisqartmasi + yil + kurs</li>
+                            <li>• Masalan: IT-21, EKO-22, TIL-23</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Kurs va fakultet:</h6>
+                        <ul class="list-unstyled">
+                            <li>• Kurs raqami 1 dan 4 gacha</li>
+                            <li>• Fakultet majburiy tanlanishi kerak</li>
+                            <li>• Fakultet o'zgarganda guruh ham o'zgaradi</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

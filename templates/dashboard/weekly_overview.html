@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block title %}Haftalik Ko'rinish - Universitet Jadvali{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">📊 Haftalik Ko'rinish</h1>
+        <p class="mb-0 text-muted">Sizning haftalik dars jadvalingiz</p>
+    </div>
+    <div>
+        <a href="{% url 'dashboard:home' %}" class="btn btn-outline-primary">
+            🏠 Bosh sahifa
+        </a>
+    </div>
+</div>
+
+<!-- Weekly Statistics -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Jami Darslar
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_classes }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            O'quv Yili
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ current_academic_year }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-graduation-cap fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Semestr
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ current_semester }}-semestr</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-book fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Faol Kunlar
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {% for day, data in weekly_data.items %}
+                                {% if data.count > 0 %}1{% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clock fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Weekly Schedule -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">📅 Haftalik Jadval</h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for day_key, day_data in weekly_data.items %}
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100 {% if day_data.count > 0 %}border-left-primary{% else %}border-left-secondary{% endif %}">
+                        <div class="card-header py-2">
+                            <h6 class="m-0 font-weight-bold {% if day_data.count > 0 %}text-primary{% else %}text-muted{% endif %}">
+                                {{ day_data.name }}
+                                <span class="badge {% if day_data.count > 0 %}bg-primary{% else %}bg-secondary{% endif %} float-end">
+                                    {{ day_data.count }} dars
+                                </span>
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            {% if day_data.schedules %}
+                                {% for schedule in day_data.schedules %}
+                                    <div class="schedule-item p-3 mb-2 border-left-primary" style="background-color: #f8f9fa; border-radius: 5px;">
+                                        <div class="row">
+                                            <div class="col-8">
+                                                <h6 class="text-primary mb-1">{{ schedule.lesson.name }}</h6>
+                                                <p class="text-muted mb-1">
+                                                    👨‍🏫 {{ schedule.teacher.first_name }} {{ schedule.teacher.last_name }}
+                                                </p>
+                                                {% if user.role == 'teacher' %}
+                                                    <p class="text-muted mb-0">
+                                                        👥 {{ schedule.group.name }}
+                                                    </p>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-4 text-end">
+                                                <div class="text-muted small">
+                                                    🕐 {{ schedule.get_time_slot_display }}
+                                                </div>
+                                                <div class="text-muted small">
+                                                    🏠 {{ schedule.room.number }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center text-muted py-4">
+                                    <i class="fas fa-calendar-times fa-3x mb-3"></i>
+                                    <p>Bu kunda darslar yo'q</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">🎯 Tezkor Harakatlar</h6>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'dashboard:calendar' %}" class="list-group-item list-group-item-action">
+                        📅 Kalendar Ko'rinishi
+                    </a>
+                    <a href="{% url 'core:search' %}" class="list-group-item list-group-item-action">
+                        🔍 Qidiruv
+                    </a>
+                    <a href="{% url 'authentication:profile' %}" class="list-group-item list-group-item-action">
+                        👤 Profil
+                    </a>
+                    <a href="{% url 'core:public_schedule' %}" class="list-group-item list-group-item-action">
+                        🌐 Umumiy Jadval
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">📊 Haftalik Statistika</h6>
+            </div>
+            <div class="card-body">
+                {% if weekly_data %}
+                    <div class="mb-3">
+                        <small class="text-muted">Kunlik taqsimot:</small>
+                    </div>
+                    {% for day_key, day_data in weekly_data.items %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted">{{ day_data.name }}:</span>
+                            <div>
+                                <span class="badge {% if day_data.count > 0 %}bg-primary{% else %}bg-light text-dark{% endif %}">
+                                    {{ day_data.count }} dars
+                                </span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    <hr>
+                    <div class="text-center">
+                        <strong>Jami: {{ total_classes }} dars</strong>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted">
+                        <p>Ma'lumotlar topilmadi</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.schedule-item {
+    transition: all 0.2s ease-in-out;
+}
+
+.schedule-item:hover {
+    background-color: #e9ecef !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+
+.border-left-secondary {
+    border-left: 0.25rem solid #858796 !important;
+}
+</style>
+{% endblock %}

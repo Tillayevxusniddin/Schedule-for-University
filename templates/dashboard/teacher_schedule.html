@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+
+{% block title %}O'qituvchi Dars Jadvali{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">Assalomu alaykum, {{ teacher.first_name }} {{ teacher.last_name }}!</h1>
+        <p class="text-muted">{{ teacher.get_position_display }} • {{ teacher.faculty.name }}</p>
+    </div>
+    <div class="text-right">
+        <span class="badge bg-secondary fs-6">{{ teacher.teacher_id }}</span>
+        <br><small class="text-muted">{{ current_academic_year }} • {{ current_semester }}-semestr</small>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">Bugungi Darslar</div>
+                        <div class="h5 mb-0 font-weight-bold">{{ schedule_entries|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <span style="font-size: 2rem;">📚</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">Haftalik Soatlar</div>
+                        <div class="h5 mb-0 font-weight-bold">{{ total_weekly_hours|floatformat:1 }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <span style="font-size: 2rem;">⏰</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">Guruhlar</div>
+                        <div class="h5 mb-0 font-weight-bold">{{ taught_groups|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <span style="font-size: 2rem;">👥</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white shadow">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">Fanlar</div>
+                        <div class="h5 mb-0 font-weight-bold">{{ lesson_stats|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <span style="font-size: 2rem;">📖</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Day Selection -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">🗓️ Hafta kunini tanlang</h6>
+    </div>
+    <div class="card-body">
+        <div class="btn-group" role="group">
+            {% for key, value in days_of_week.items %}
+                {% if key != 'sunday' %}
+                    <a href="?day={{ key }}" class="btn {% if key == selected_day_en %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        {{ value }}
+                        {% for day, data in weekly_schedule.items %}
+                            {% if day == key %}
+                                <span class="badge bg-light text-dark">{{ data.count }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    </a>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Today's Schedule -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    📚 {{ selected_day_uz }} kungi darslaringiz
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if schedule_entries %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th scope="col">Vaqt</th>
+                                    <th scope="col">Fan</th>
+                                    <th scope="col">Guruh</th>
+                                    <th scope="col">Xona</th>
+                                    <th scope="col">Turi</th>
+                                    <th scope="col">Ma'lumot</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for entry in schedule_entries %}
+                                <tr>
+                                    <td><strong class="text-primary">{{ entry.get_time_slot_display }}</strong></td>
+                                    <td>
+                                        <strong>{{ entry.lesson.name }}</strong>
+                                        <br><small class="text-muted">{{ entry.lesson.credits }} kredit</small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ entry.group.name }}</strong>
+                                        <br><small class="text-muted">{{ entry.group.course_year }}-kurs</small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ entry.room.number }}</strong>
+                                        <br><small class="text-muted">{{ entry.room.get_room_type_display }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ entry.lesson.get_lesson_type_display }}</span>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            💺 {{ entry.room.capacity }} o'rin<br>
+                                            {% if entry.room.has_projector %}📽️ Proyektor {% endif %}
+                                            {% if entry.room.has_computer %}💻 Kompyuter{% endif %}
+                                        </small>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-success text-center" role="alert">
+                        <h4>🎉 Dam olish kuni!</h4>
+                        <p>Bu kunga darslaringiz belgilanmagan.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Weekly Overview -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">📊 Haftalik Ko'rinish</h6>
+            </div>
+            <div class="card-body">
+                {% for day, data in weekly_schedule.items %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span {% if day == selected_day_en %}class="font-weight-bold text-primary"{% endif %}>
+                            {{ data.name }}
+                        </span>
+                        <span class="badge {% if day == selected_day_en %}bg-primary{% else %}bg-secondary{% endif %}">
+                            {{ data.count }} dars
+                        </span>
+                    </div>
+                {% endfor %}
+                <hr>
+                <div class="text-center">
+                    <strong>Jami haftalik: {{ total_weekly_hours|floatformat:1 }} soat</strong>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Taught Groups -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">👥 O'qitayotgan Guruhlar</h6>
+            </div>
+            <div class="card-body">
+                {% if taught_groups %}
+                    <div class="list-group list-group-flush">
+                        {% for group in taught_groups %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ group.name }}</strong>
+                                    <br><small class="text-muted">{{ group.course_year }}-kurs • {{ group.faculty.name|truncatechars:20 }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">Hali guruhlar tayinlanmagan</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Subject Statistics -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">📚 Fan Statistikasi</h6>
+            </div>
+            <div class="card-body">
+                {% if lesson_stats %}
+                    <div class="list-group list-group-flush">
+                        {% for lesson in lesson_stats %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ lesson.name|truncatechars:25 }}</strong>
+                                    <br><small class="text-muted">{{ lesson.get_lesson_type_display }}</small>
+                                </div>
+                                <span class="badge bg-primary rounded-pill">{{ lesson.schedule_count }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">Hali fanlar tayinlanmagan</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">⚡ Tezkor Harakatlar</h6>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'authentication:profile' %}" class="list-group-item list-group-item-action">
+                        👤 Profil
+                    </a>
+                    <a href="{% url 'core:statistics' %}" class="list-group-item list-group-item-action">
+                        📊 Statistika
+                    </a>
+                    <a href="{% url 'dashboard:calendar' %}" class="list-group-item list-group-item-action">
+                        📅 Kalendar Ko'rinishi
+                    </a>
+                    <a href="{% url 'core:search' %}" class="list-group-item list-group-item-action">
+                        🔍 Qidiruv
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

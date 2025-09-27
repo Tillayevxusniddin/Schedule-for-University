@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Profil{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    👤 Shaxsiy Ma'lumotlar
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if profile_type == 'student' %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Ism:</strong> {{ profile.first_name }}</p>
+                            <p><strong>Familiya:</strong> {{ profile.last_name }}</p>
+                            <p><strong>Talaba ID:</strong> {{ profile.student_id }}</p>
+                            <p><strong>Email:</strong> {{ profile.email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Guruh:</strong> {{ profile.group.name }}</p>
+                            <p><strong>Fakultet:</strong> {{ profile.faculty.name }}</p>
+                            <p><strong>Kurs:</strong> {{ profile.group.course_year }}-kurs</p>
+                            <p><strong>Telefon:</strong> {{ profile.phone|default:"Kiritilmagan" }}</p>
+                        </div>
+                    </div>
+                {% elif profile_type == 'teacher' %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Ism:</strong> {{ profile.first_name }}</p>
+                            <p><strong>Familiya:</strong> {{ profile.last_name }}</p>
+                            <p><strong>O'qituvchi ID:</strong> {{ profile.teacher_id }}</p>
+                            <p><strong>Email:</strong> {{ profile.email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Lavozim:</strong> {{ profile.get_position_display }}</p>
+                            <p><strong>Fakultet:</strong> {{ profile.faculty.name }}</p>
+                            <p><strong>Telefon:</strong> {{ profile.phone|default:"Kiritilmagan" }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if lessons %}
+                        <hr>
+                        <h6>O'qitadigan fanlar:</h6>
+                        <div class="row">
+                            {% for lesson in lessons %}
+                                <div class="col-md-6 mb-2">
+                                    <span class="badge bg-info">{{ lesson.name }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% elif profile_type == 'admin' %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Ism:</strong> {{ profile.first_name }}</p>
+                            <p><strong>Familiya:</strong> {{ profile.last_name }}</p>
+                            <p><strong>Admin ID:</strong> {{ profile.admin_id }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Email:</strong> {{ profile.email }}</p>
+                            <p><strong>Telefon:</strong> {{ profile.phone|default:"Kiritilmagan" }}</p>
+                        </div>
+                    </div>
+                {% elif profile_type == 'superuser' %}
+                    <div class="alert alert-info">
+                        <h5>Superuser</h5>
+                        <p>Siz tizim administratorisiz. Barcha imkoniyatlarga kirish huquqingiz bor.</p>
+                        <a href="/admin/" class="btn btn-primary">Admin Panelga O'tish</a>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <h5>Profil To'ldirilmagan</h5>
+                        <p>Sizning profilingiz to'liq shakllanmagan. Administrator bilan bog'laning.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">⚙️ Sozlamalar</h6>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'authentication:change_password' %}" class="list-group-item list-group-item-action">
+                        🔒 Parolni O'zgartirish
+                    </a>
+                    {% if user.role == 'teacher' or user.role == 'admin' %}
+                        <a href="{% url 'core:statistics' %}" class="list-group-item list-group-item-action">
+                            📊 Statistika
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'dashboard:weekly' %}" class="list-group-item list-group-item-action">
+                        📅 Haftalik Ko'rinish
+                    </a>
+                    <a href="{% url 'core:search' %}" class="list-group-item list-group-item-action">
+                        🔍 Qidiruv
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow mt-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">ℹ️ Tizim Ma'lumotlari</h6>
+            </div>
+            <div class="card-body">
+                <p><small><strong>Kirish vaqti:</strong> {{ user.last_login|date:"d.m.Y H:i" }}</small></p>
+                <p><small><strong>Ro'yxatdan o'tish:</strong> {{ user.date_joined|date:"d.m.Y" }}</small></p>
+                <p><small><strong>Foydalanuvchi nomi:</strong> {{ user.username }}</small></p>
+                <p><small><strong>Rol:</strong> {{ user.get_role_display }}</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

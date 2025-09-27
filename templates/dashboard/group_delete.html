@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Guruhni O'chirish - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">🗑️ Guruhni O'chirish</h1>
+        <p class="mb-0 text-muted">Guruhni butunlay o'chirish tasdiqi</p>
+    </div>
+    <div>
+        <a href="{% url 'dashboard:group_list' %}" class="btn btn-secondary">
+            ← Guruhlar Ro'yxati
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-xl-8 col-lg-10">
+        <!-- Warning Alert -->
+        <div class="alert alert-danger" role="alert">
+            <h5 class="alert-heading">⚠️ Diqqat!</h5>
+            <p>Siz "<strong>{{ group.name }}</strong>" guruhini butunlay o'chirmoqchisiz.</p>
+            <hr>
+            <p class="mb-0">Bu amal qaytarib bo'lmaydi va barcha bog'liq ma'lumotlar ham o'chiriladi.</p>
+        </div>
+
+        <!-- Group Information -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">👥 O'chiriladigan Guruh Ma'lumotlari</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th>Guruh nomi:</th>
+                                <td><strong>{{ group.name }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Fakultet:</th>
+                                <td><span class="badge bg-primary">{{ group.faculty.name }}</span></td>
+                            </tr>
+                            <tr>
+                                <th>Kurs:</th>
+                                <td><span class="badge bg-info">{{ group.course_year }}-kurs</span></td>
+                            </tr>
+                            <tr>
+                                <th>Yaratilgan sana:</th>
+                                <td>{{ group.created_at|date:"d.m.Y H:i" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Oxirgi o'zgarish:</th>
+                                <td>{{ group.updated_at|date:"d.m.Y H:i" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>📊 Bog'liq Ma'lumotlar:</h6>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="text-center p-3 border rounded mb-3">
+                                    <div class="h4 text-success">{{ related_objects.students }}</div>
+                                    <small class="text-muted">Talabalar</small>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-center p-3 border rounded mb-3">
+                                    <div class="h4 text-warning">{{ related_objects.schedules }}</div>
+                                    <small class="text-muted">Dars Jadvallari</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Impact Warning -->
+        {% if related_objects.students > 0 or related_objects.schedules > 0 %}
+            <div class="card border-warning mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="m-0 font-weight-bold">⚠️ O'chirish Ta'siri</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Bu guruhni o'chirish quyidagi ta'sirlarni keltirib chiqaradi:</strong></p>
+                    <ul class="list-unstyled">
+                        {% if related_objects.students > 0 %}
+                            <li>🔸 <strong>{{ related_objects.students }}</strong> ta talaba boshqa guruhga o'tkazilishi yoki o'chirilishi kerak</li>
+                        {% endif %}
+                        {% if related_objects.schedules > 0 %}
+                            <li>🔸 <strong>{{ related_objects.schedules }}</strong> ta dars jadvali o'chiriladi</li>
+                        {% endif %}
+                    </ul>
+                    <div class="alert alert-warning mt-3">
+                        <small>
+                            <strong>Tavsiya:</strong> Avval talabalarga boshqa guruhlarni tayinlang va jadvallarni ko'rib chiqing.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Students List if any -->
+        {% if related_objects.students > 0 %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-success">👨‍🎓 Guruhdagi Talabalar</h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for student in group.students.all|slice:":10" %}
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ student.first_name }} {{ student.last_name }}</h6>
+                                    <small>{{ student.user.username }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        {% if group.students.count > 10 %}
+                            <div class="list-group-item text-center text-muted">
+                                ... va yana {{ group.students.count|add:"-10" }} ta talaba
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Confirmation Form -->
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-danger">🔐 Tasdiqlash</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="confirm" required>
+                            <label class="form-check-label" for="confirm">
+                                Men bu guruhni va unga bog'liq barcha ma'lumotlarni o'chirishni tasdiqlayaman
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'dashboard:group_list' %}" class="btn btn-secondary">
+                            ❌ Bekor qilish
+                        </a>
+                        <a href="{% url 'dashboard:group_edit' group.pk %}" class="btn btn-warning">
+                            ✏️ O'rniga tahrirlash
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            🗑️ Ha, o'chirish
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Safety Tips -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">🛡️ Xavfsizlik Maslahatlari</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>O'chirishdan oldin:</h6>
+                        <ul class="list-unstyled">
+                            <li>• Talabalar ro'yxatini saqlang</li>
+                            <li>• Dars jadvallarini zaxiralang</li>
+                            <li>• Boshqa administratorlar bilan maslahatlashing</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Alternativ yechimlar:</h6>
+                        <ul class="list-unstyled">
+                            <li>• Guruhni tahrirlash</li>
+                            <li>• Talabalarga boshqa guruh tayinlash</li>
+                            <li>• Jadvallarni boshqa guruhga ko'chirish</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

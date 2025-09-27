@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">🚧 {{ title }}</h1>
+        <p class="mb-0 text-muted">Bu bo'lim hali ishlab chiqilmoqda</p>
+    </div>
+    <div>
+        <a href="{% url 'dashboard:admin_manage' %}" class="btn btn-secondary">
+            ← Boshqarish Paneli
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-xl-6 col-lg-8">
+        <div class="card shadow text-center">
+            <div class="card-body py-5">
+                <div class="mb-4">
+                    <i class="fas fa-tools fa-5x text-muted"></i>
+                </div>
+                <h3 class="card-title">{{ title }}</h3>
+                <p class="card-text text-muted">
+                    Bu bo'lim hali to'liq ishlab chiqilmagan. Tez orada bu yerda siz quyidagi amallarni bajarishingiz mumkin bo'ladi:
+                </p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="list-group list-group-flush text-start">
+                            <div class="list-group-item border-0">
+                                <strong>📋 Ro'yxat ko'rish</strong>
+                                <br><small class="text-muted">Barcha ma'lumotlarni ko'rish va qidiruv</small>
+                            </div>
+                            <div class="list-group-item border-0">
+                                <strong>➕ Qo'shish</strong>
+                                <br><small class="text-muted">Yangi ma'lumot qo'shish</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="list-group list-group-flush text-start">
+                            <div class="list-group-item border-0">
+                                <strong>✏️ Tahrirlash</strong>
+                                <br><small class="text-muted">Mavjud ma'lumotlarni o'zgartirish</small>
+                            </div>
+                            <div class="list-group-item border-0">
+                                <strong>🗑️ O'chirish</strong>
+                                <br><small class="text-muted">Keraksiz ma'lumotlarni o'chirish</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <div class="alert alert-info">
+                        <strong>💡 Eslatma:</strong> Hozir siz Django Admin orqali bu ma'lumotlarni boshqarishingiz mumkin.
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <a href="/admin/" class="btn btn-primary">
+                        🔧 Django Admin
+                    </a>
+                    <a href="{% url 'dashboard:admin_manage' %}" class="btn btn-outline-secondary">
+                        ← Boshqarish Paneli
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Available Features -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">✅ Hozir mavjud</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li>• 🏛️ Fakultetlar boshqaruvi</li>
+                    <li>• 👥 Guruhlar boshqaruvi</li>
+                    <li>• 📊 Statistika va hisobotlar</li>
+                    <li>• 📅 Jadval kalendari</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-warning">🚧 Ishlab chiqilmoqda</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li>• 👨‍🏫 O'qituvchilar boshqaruvi</li>
+                    <li>• 👨‍🎓 Talabalar boshqaruvi</li>
+                    <li>• 📚 Fanlar boshqaruvi</li>
+                    <li>• 🏫 Xonalar boshqaruvi</li>
+                    <li>• 📅 Jadvallar boshqaruvi</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

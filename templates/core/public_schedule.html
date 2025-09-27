@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Umumiy Jadval{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">🔍 Filtr</h6>
+            </div>
+            <div class="card-body">
+                <form method="get" id="filterForm">
+                    <div class="mb-3">
+                        <label for="faculty" class="form-label">Fakultet</label>
+                        <select name="faculty" id="faculty" class="form-select">
+                            <option value="">Barcha fakultetlar</option>
+                            {% for faculty in faculties %}
+                                <option value="{{ faculty.id }}">{{ faculty.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="group" class="form-label">Guruh</label>
+                        <select name="group" id="group" class="form-select">
+                            <option value="">Guruhni tanlang</option>
+                            {% for group in groups %}
+                                <option value="{{ group.id }}" {% if group.id|stringformat:"s" == request.GET.group %}selected{% endif %}>
+                                    {{ group.name }} - {{ group.faculty.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="day" class="form-label">Kun</label>
+                        <select name="day" id="day" class="form-select">
+                            {% for key, value in days_of_week.items %}
+                                {% if key != 'sunday' %}
+                                    <option value="{{ key }}" {% if key == selected_day %}selected{% endif %}>
+                                        {{ value }}
+                                    </option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">Ko'rish</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        {% if selected_group %}
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        📅 {{ selected_group.name }} - 
+                        {% if selected_day == 'monday' %}Dushanba
+                        {% elif selected_day == 'tuesday' %}Seshanba
+                        {% elif selected_day == 'wednesday' %}Chorshanba
+                        {% elif selected_day == 'thursday' %}Payshanba
+                        {% elif selected_day == 'friday' %}Juma
+                        {% elif selected_day == 'saturday' %}Shanba
+                        {% elif selected_day == 'sunday' %}Yakshanba
+                        {% else %}{{ selected_day }}
+                        {% endif %} kuni
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if schedule_entries %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Vaqt</th>
+                                        <th>Fan</th>
+                                        <th>O'qituvchi</th>
+                                        <th>Xona</th>
+                                        <th>Turi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for entry in schedule_entries %}
+                                        <tr>
+                                            <td><strong>{{ entry.get_time_slot_display }}</strong></td>
+                                            <td>{{ entry.lesson.name }}</td>
+                                            <td>{{ entry.teacher.first_name }} {{ entry.teacher.last_name }}</td>
+                                            <td>{{ entry.room.number }}</td>
+                                            <td>
+                                                <span class="badge bg-secondary">
+                                                    {{ entry.lesson.get_lesson_type_display }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info text-center">
+                            <h5>🎉 Darslar yo'q</h5>
+                            <p>Bu kunga {{ selected_group.name }} guruhi uchun darslar belgilanmagan.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}
+            <div class="card shadow">
+                <div class="card-body text-center py-5">
+                    <h4>📚 Universitet Dars Jadvali</h4>
+                    <p class="text-muted">Dars jadvalini ko'rish uchun guruhni tanlang</p>
+                    <div class="row mt-4">
+                        {% for faculty in faculties %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ faculty.name }}</h6>
+                                        <p class="card-text">
+                                            <small class="text-muted">
+                                                {{ faculty.groups.count }} guruh
+                                            </small>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const facultySelect = document.getElementById('faculty');
+    const groupSelect = document.getElementById('group');
+    const daySelect = document.getElementById('day');
+    
+    // Auto-submit form when selections change
+    facultySelect.addEventListener('change', function() {
+        // Filter groups by faculty
+        const facultyId = this.value;
+        Array.from(groupSelect.options).forEach(option => {
+            if (option.value === '') {
+                option.style.display = 'block';
+                return;
+            }
+            const optionText = option.textContent;
+            if (!facultyId || optionText.includes('{{ faculty.name }}')) {
+                option.style.display = 'block';
+            } else {
+                option.style.display = 'none';
+            }
+        });
+    });
+    
+    daySelect.addEventListener('change', function() {
+        document.getElementById('filterForm').submit();
+    });
+});
+</script>
+{% endblock %}

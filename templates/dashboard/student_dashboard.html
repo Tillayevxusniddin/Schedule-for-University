@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load dashboard_extras %}
+
+{% block title %}Talaba Paneli - {{ student.first_name }} {{ student.last_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="card-title mb-1">
+                                <i class="fas fa-user-graduate me-2"></i>
+                                Xush kelibsiz, {{ student.first_name }} {{ student.last_name }}!
+                            </h2>
+                            <p class="card-text mb-0">
+                                <strong>Guruh:</strong> {{ student.group.name }} | 
+                                <strong>Fakultet:</strong> {{ student.faculty.name }} |
+                                <strong>Talaba ID:</strong> {{ student.student_id }}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <i class="fas fa-graduation-cap fa-3x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Schedule -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calendar-day me-2"></i>
+                        Bugungi darslar - {{ today_uz }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if today_schedules %}
+                        <div class="row">
+                            {% for schedule in today_schedules %}
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="card border-left-primary">
+                                        <div class="card-body">
+                                            <h6 class="text-primary mb-2">{{ schedule.lesson.name }}</h6>
+                                            <p class="text-muted small mb-1">
+                                                <i class="fas fa-clock me-1"></i>{{ schedule.time_slot }}
+                                            </p>
+                                            <p class="text-muted small mb-1">
+                                                <i class="fas fa-user me-1"></i>{{ schedule.teacher.first_name }} {{ schedule.teacher.last_name }}
+                                            </p>
+                                            <p class="text-muted small mb-0">
+                                                <i class="fas fa-door-open me-1"></i>{{ schedule.room.number }}-xona
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Bugun darslaringiz yo'q</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Schedule -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calendar-week me-2"></i>
+                        Haftalik dars jadvali
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Vaqt</th>
+                                    {% for day_key, day_data in weekly_schedule.items %}
+                                        <th class="text-center">{{ day_data.name }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for time_slot in "08:00-09:30,09:40-11:10,11:20-12:50,13:00-14:30,14:40-16:10"|split:"," %}
+                                    <tr>
+                                        <td class="table-secondary"><strong>{{ time_slot }}</strong></td>
+                                        {% for day_key, day_data in weekly_schedule.items %}
+                                            <td>
+                                                {% for schedule in day_data.schedules %}
+                                                    {% if schedule.time_slot == time_slot %}
+                                                        <div class="small bg-light p-2 rounded border">
+                                                            <strong>{{ schedule.lesson.name }}</strong><br>
+                                                            <span class="text-muted">{{ schedule.teacher.first_name }} {{ schedule.teacher.last_name }}</span><br>
+                                                            <span class="text-primary">{{ schedule.room.number }}-xona</span>
+                                                        </div>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </td>
+                                        {% endfor %}
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Information -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-book me-2"></i>
+                        Fanlar ro'yxati
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if all_lessons %}
+                        <div class="list-group list-group-flush">
+                            {% for lesson in all_lessons %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ lesson.name }}</h6>
+                                        <small class="text-muted">{{ lesson.get_lesson_type_display }} - {{ lesson.credits }} kredit</small>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">{{ lesson.credits }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">Fanlar mavjud emas</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Guruh ma'lumotlari
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Guruh nomi:</dt>
+                        <dd class="col-sm-8">{{ student.group.name }}</dd>
+                        
+                        <dt class="col-sm-4">Kurs:</dt>
+                        <dd class="col-sm-8">{{ student.group.course_year }}-kurs</dd>
+                        
+                        <dt class="col-sm-4">Fakultet:</dt>
+                        <dd class="col-sm-8">{{ student.faculty.name }}</dd>
+                        
+                        <dt class="col-sm-4">Talaba ID:</dt>
+                        <dd class="col-sm-8">{{ student.student_id }}</dd>
+                        
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">{{ student.email }}</dd>
+                        
+                        {% if student.phone %}
+                        <dt class="col-sm-4">Telefon:</dt>
+                        <dd class="col-sm-8">{{ student.phone }}</dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions Modal -->
+<div class="modal fade" id="quickActionsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tez amallar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'dashboard:calendar' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-calendar me-2"></i>Kalendar ko'rinishi
+                    </a>
+                    <a href="{% url 'authentication:profile' %}" class="btn btn-outline-info">
+                        <i class="fas fa-user me-2"></i>Profil ma'lumotlari
+                    </a>
+                    <a href="{% url 'authentication:change_password' %}" class="btn btn-outline-warning">
+                        <i class="fas fa-key me-2"></i>Parolni o'zgartirish
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Action Button -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    <button class="btn btn-primary rounded-circle p-3" data-bs-toggle="modal" data-bs-target="#quickActionsModal">
+        <i class="fas fa-plus"></i>
+    </button>
+</div>
+
+<style>
+.border-left-primary {
+    border-left: 4px solid #007bff !important;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Kalendar Ko'rinishi - Universitet Jadvali{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">📅 Kalendar Ko'rinishi</h1>
+        <p class="mb-0 text-muted">Barcha darslarning kalendar formatidagi ko'rinishi</p>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">🔍 Filtrlash</h6>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row">
+            <div class="col-md-3 mb-3">
+                <label for="faculty" class="form-label">Fakultet:</label>
+                <select name="faculty" id="faculty" class="form-select">
+                    <option value="">Barcha fakultetlar</option>
+                    {% for faculty in faculties %}
+                        <option value="{{ faculty.id }}" {% if faculty.id|stringformat:"s" == selected_faculty %}selected{% endif %}>
+                            {{ faculty.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label for="group" class="form-label">Guruh:</label>
+                <select name="group" id="group" class="form-select">
+                    <option value="">Barcha guruhlar</option>
+                    {% for group in groups %}
+                        <option value="{{ group.id }}" {% if group.id|stringformat:"s" == selected_group %}selected{% endif %}>
+                            {{ group.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label for="teacher" class="form-label">O'qituvchi:</label>
+                <select name="teacher" id="teacher" class="form-select">
+                    <option value="">Barcha o'qituvchilar</option>
+                    {% for teacher in teachers %}
+                        <option value="{{ teacher.id }}" {% if teacher.id|stringformat:"s" == selected_teacher %}selected{% endif %}>
+                            {{ teacher.first_name }} {{ teacher.last_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label for="room" class="form-label">Xona:</label>
+                <select name="room" id="room" class="form-select">
+                    <option value="">Barcha xonalar</option>
+                    {% for room in rooms %}
+                        <option value="{{ room.id }}" {% if room.id|stringformat:"s" == selected_room %}selected{% endif %}>
+                            {{ room.number }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    🔍 Filtrlash
+                </button>
+                <a href="{% url 'dashboard:calendar' %}" class="btn btn-outline-secondary">
+                    🔄 Tozalash
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Calendar Grid -->
+<div class="card shadow">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">📊 Haftalik Jadval</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 120px;">Vaqt</th>
+                        {% for day_key, day_data in calendar_data.items %}
+                            <th class="text-center">{{ day_data.name }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for time_slot, time_display in time_slots %}
+                        <tr>
+                            <td class="fw-bold text-muted">{{ time_display }}</td>
+                            {% for day_key, day_data in calendar_data.items %}
+                                <td class="p-2" style="min-height: 80px; vertical-align: top;">
+                                    {% if day_data.slots %}
+                                        {% for slot_time, slot_info in day_data.slots.items %}
+                                            {% if slot_time == time_slot and slot_info.schedules %}
+                                                {% for schedule in slot_info.schedules %}
+                                                    <div class="schedule-item p-2 mb-1">
+                                                        <div class="fw-bold text-primary">{{ schedule.lesson.name }}</div>
+                                                        <div class="text-muted small">
+                                                            👥 {{ schedule.group.name }}<br>
+                                                            👨‍🏫 {{ schedule.teacher.first_name }} {{ schedule.teacher.last_name }}<br>
+                                                            🏛️ {{ schedule.room.number }}
+                                                        </div>
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% comment %}Check if no schedules found for this time slot{% endcomment %}
+                                        {% with has_schedule=False %}
+                                            {% for slot_time, slot_info in day_data.slots.items %}
+                                                {% if slot_time == time_slot and slot_info.schedules %}
+                                                    {% comment %}Has schedule - don't show empty message{% endcomment %}
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% endwith %}
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if not calendar_data %}
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-calendar-times fa-3x mb-3"></i>
+                <p>Ma'lumotlar topilmadi. Filtrlash parametrlarini o'zgartiring.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Legend -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">📋 Ma'lumot</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Kalendar haqida:</strong></p>
+                <ul class="list-unstyled mb-0">
+                    <li>• Barcha darslar haftalik jadval ko'rinishida</li>
+                    <li>• Filtrlash orqali kerakli ma'lumotlarni toping</li>
+                    <li>• Har bir dars kartochkasida to'liq ma'lumot</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">🎯 Tezkor Harakatlar</h6>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'dashboard:weekly' %}" class="list-group-item list-group-item-action">
+                        📊 Haftalik Ko'rinish
+                    </a>
+                    <a href="{% url 'core:search' %}" class="list-group-item list-group-item-action">
+                        🔍 Qidiruv
+                    </a>
+                    <a href="{% url 'dashboard:home' %}" class="list-group-item list-group-item-action">
+                        🏠 Bosh Sahifa
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.schedule-item {
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    border-left: 3px solid #4e73df;
+}
+
+.schedule-item:hover {
+    background-color: #e9ecef;
+}
+
+.table td {
+    vertical-align: top;
+    min-height: 80px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %}Qidiruv{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">🔍 Qidiruv</h6>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3" id="searchForm">
+                    <div class="col-md-6">
+                        <label for="q" class="form-label">Qidiruv so'zi</label>
+                        <input type="text" name="q" class="form-control" id="q" 
+                               value="{{ query }}" placeholder="Ism, familiya, guruh, fan nomi...">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="type" class="form-label">Qidiruv turi</label>
+                        <select name="type" id="type" class="form-select">
+                            <option value="all" {% if search_type == 'all' %}selected{% endif %}>Hamma</option>
+                            <option value="students" {% if search_type == 'students' %}selected{% endif %}>Talabalar</option>
+                            <option value="teachers" {% if search_type == 'teachers' %}selected{% endif %}>O'qituvchilar</option>
+                            <option value="groups" {% if search_type == 'groups' %}selected{% endif %}>Guruhlar</option>
+                            <option value="lessons" {% if search_type == 'lessons' %}selected{% endif %}>Fanlar</option>
+                            <option value="rooms" {% if search_type == 'rooms' %}selected{% endif %}>Xonalar</option>
+                            <option value="schedules" {% if search_type == 'schedules' %}selected{% endif %}>Jadvallar</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Qidirish</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if query %}
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        📊 Natijalar: "{{ query }}" uchun {{ total_results }} ta natija topildi
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if total_results > 0 %}
+                        <div class="row">
+                            <!-- Students -->
+                            {% if results.students %}
+                                <div class="col-md-6 mb-4">
+                                    <h6>👨‍🎓 Talabalar ({{ results.students|length }})</h6>
+                                    <div class="list-group">
+                                        {% for student in results.students %}
+                                            <div class="list-group-item">
+                                                <div class="d-flex w-100 justify-content-between">
+                                                    <h6 class="mb-1">{{ student.first_name }} {{ student.last_name }}</h6>
+                                                    <small>{{ student.student_id }}</small>
+                                                </div>
+                                                <p class="mb-1">{{ student.group.name }} - {{ student.faculty.name }}</p>
+                                                <small>{{ student.email }}</small>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Teachers -->
+                            {% if results.teachers %}
+                                <div class="col-md-6 mb-4">
+                                    <h6>👨‍🏫 O'qituvchilar ({{ results.teachers|length }})</h6>
+                                    <div class="list-group">
+                                        {% for teacher in results.teachers %}
+                                            <div class="list-group-item">
+                                                <div class="d-flex w-100 justify-content-between">
+                                                    <h6 class="mb-1">{{ teacher.first_name }} {{ teacher.last_name }}</h6>
+                                                    <small>{{ teacher.teacher_id }}</small>
+                                                </div>
+                                                <p class="mb-1">{{ teacher.get_position_display }} - {{ teacher.faculty.name }}</p>
+                                                <small>{{ teacher.email }}</small>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Groups -->
+                            {% if results.groups %}
+                                <div class="col-md-6 mb-4">
+                                    <h6>👥 Guruhlar ({{ results.groups|length }})</h6>
+                                    <div class="list-group">
+                                        {% for group in results.groups %}
+                                            <div class="list-group-item">
+                                                <div class="d-flex w-100 justify-content-between">
+                                                    <h6 class="mb-1">{{ group.name }}</h6>
+                                                    <small>{{ group.course_year }}-kurs</small>
+                                                </div>
+                                                <p class="mb-1">{{ group.faculty.name }}</p>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Lessons -->
+                            {% if results.lessons %}
+                                <div class="col-md-6 mb-4">
+                                    <h6>📚 Fanlar ({{ results.lessons|length }})</h6>
+                                    <div class="list-group">
+                                        {% for lesson in results.lessons %}
+                                            <div class="list-group-item">
+                                                <div class="d-flex w-100 justify-content-between">
+                                                    <h6 class="mb-1">{{ lesson.name }}</h6>
+                                                    <small>{{ lesson.credits }} kredit</small>
+                                                </div>
+                                                <p class="mb-1">{{ lesson.get_lesson_type_display }} - {{ lesson.faculty.name }}</p>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Rooms -->
+                            {% if results.rooms %}
+                                <div class="col-md-6 mb-4">
+                                    <h6>🏫 Xonalar ({{ results.rooms|length }})</h6>
+                                    <div class="list-group">
+                                        {% for room in results.rooms %}
+                                            <div class="list-group-item">
+                                                <div class="d-flex w-100 justify-content-between">
+                                                    <h6 class="mb-1">Xona {{ room.number }}</h6>
+                                                    <small>{{ room.capacity }} o'rin</small>
+                                                </div>
+                                                <p class="mb-1">{{ room.get_room_type_display }}</p>
+                                                <small>
+                                                    {% if room.has_projector %}📽️ Proyektor {% endif %}
+                                                    {% if room.has_computer %}💻 Kompyuter{% endif %}
+                                                </small>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Schedules -->
+                            {% if results.schedules %}
+                                <div class="col-md-12 mb-4">
+                                    <h6>📅 Jadvallar ({{ results.schedules|length }})</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Fan</th>
+                                                    <th>Guruh</th>
+                                                    <th>O'qituvchi</th>
+                                                    <th>Xona</th>
+                                                    <th>Kun</th>
+                                                    <th>Vaqt</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for schedule in results.schedules %}
+                                                    <tr>
+                                                        <td>{{ schedule.lesson.name }}</td>
+                                                        <td>{{ schedule.group.name }}</td>
+                                                        <td>{{ schedule.teacher.first_name }} {{ schedule.teacher.last_name }}</td>
+                                                        <td>{{ schedule.room.number }}</td>
+                                                        <td>{{ schedule.get_day_of_week_display }}</td>
+                                                        <td>{{ schedule.get_time_slot_display }}</td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info text-center">
+                            <h5>🤔 Hech narsa topilmadi</h5>
+                            <p>"{{ query }}" uchun hech qanday natija topilmadi. Boshqa kalit so'zlar bilan urinib ko'ring.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('q');
+    searchInput.addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') {
+            document.getElementById('searchForm').submit();
+        }
+    });
+});
+</script>
+{% endblock %}

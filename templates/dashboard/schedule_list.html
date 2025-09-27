@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">📅 {{ title }}</h1>
+        <p class="mb-0 text-muted">Dars jadvalni ko'rish va boshqarish</p>
+    </div>
+    <div>
+        <a href="{% url 'dashboard:admin_manage' %}" class="btn btn-secondary me-2">
+            ← Boshqarish Paneli
+        </a>
+        <a href="{% url 'dashboard:schedule_add' %}" class="btn btn-primary">
+            + Yangi Dars
+        </a>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-6">
+                <input type="text" name="search" class="form-control" 
+                       placeholder="Fan, o'qituvchi, guruh yoki xona bo'yicha qidiring..." 
+                       value="{{ search_query }}">
+            </div>
+            <div class="col-md-3">
+                <select name="day" class="form-select">
+                    <option value="">Barcha kunlar</option>
+                    <option value="monday" {% if day_filter == "monday" %}selected{% endif %}>Dushanba</option>
+                    <option value="tuesday" {% if day_filter == "tuesday" %}selected{% endif %}>Seshanba</option>
+                    <option value="wednesday" {% if day_filter == "wednesday" %}selected{% endif %}>Chorshanba</option>
+                    <option value="thursday" {% if day_filter == "thursday" %}selected{% endif %}>Payshanba</option>
+                    <option value="friday" {% if day_filter == "friday" %}selected{% endif %}>Juma</option>
+                    <option value="saturday" {% if day_filter == "saturday" %}selected{% endif %}>Shanba</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <div class="d-grid gap-2 d-md-flex">
+                    <button type="submit" class="btn btn-primary">🔍 Qidiruv</button>
+                    {% if search_query or day_filter %}
+                        <a href="{% url 'dashboard:schedule_list' %}" class="btn btn-outline-secondary">Tozalash</a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Schedule List -->
+<div class="card shadow">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">
+            Dars jadvali 
+            {% if page_obj.paginator.count %}
+                ({{ page_obj.paginator.count }} ta)
+            {% endif %}
+        </h6>
+    </div>
+    <div class="card-body">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-bordered" id="scheduleTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Fan</th>
+                            <th>O'qituvchi</th>
+                            <th>Guruh</th>
+                            <th>Xona</th>
+                            <th>Kun</th>
+                            <th>Vaqt</th>
+                            <th>Amallar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for schedule in page_obj %}
+                            <tr>
+                                <td>
+                                    <strong>{{ schedule.lesson.name }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ schedule.lesson.get_lesson_type_display }}</small>
+                                </td>
+                                <td>
+                                    {{ schedule.teacher.user.first_name }} {{ schedule.teacher.user.last_name }}
+                                    <br>
+                                    <small class="text-muted">{{ schedule.teacher.degree }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">{{ schedule.group.name }}</span>
+                                    <br>
+                                    <small class="text-muted">{{ schedule.group.faculty.name|truncatechars:20 }}</small>
+                                </td>
+                                <td>
+                                    <strong>{{ schedule.room.name }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ schedule.room.building }}, {{ schedule.room.floor }}-qavat</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ schedule.get_day_of_week_display }}</span>
+                                </td>
+                                <td>
+                                    <strong>{{ schedule.start_time|time:"H:i" }} - {{ schedule.end_time|time:"H:i" }}</strong>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'dashboard:schedule_edit' schedule.pk %}" 
+                                           class="btn btn-outline-primary" title="Tahrirlash">
+                                            ✏️
+                                        </a>
+                                        <a href="{% url 'dashboard:schedule_delete' schedule.pk %}" 
+                                           class="btn btn-outline-danger" title="O'chirish">
+                                            🗑️
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+                <nav aria-label="Schedule pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if day_filter %}&day={{ day_filter }}{% endif %}">Birinchi</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if day_filter %}&day={{ day_filter }}{% endif %}">Oldingi</a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if day_filter %}&day={{ day_filter }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if day_filter %}&day={{ day_filter }}{% endif %}">Keyingi</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if day_filter %}&day={{ day_filter }}{% endif %}">Oxirgi</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-calendar-alt fa-3x text-muted mb-3"></i>
+                <p class="text-muted">
+                    {% if search_query %}
+                        "{{ search_query }}" bo'yicha qidiruv natijasi topilmadi.
+                    {% else %}
+                        Hozir dars jadvali bo'sh.
+                    {% endif %}
+                </p>
+                <a href="{% url 'dashboard:schedule_add' %}" class="btn btn-primary">
+                    + Birinchi Darsni Qo'shish
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card border-left-primary">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Jami Darslar</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ page_obj.paginator.count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar-alt fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-left-success">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Bugungi Darslar</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {% if page_obj %}{{ page_obj.paginator.count }}{% else %}0{% endif %}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clock fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-left-info">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Turli Fanlar</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {% if page_obj %}{{ page_obj.paginator.count }}{% else %}0{% endif %}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-book fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-left-warning">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Sahifalar</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ page_obj.paginator.num_pages }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-file-alt fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

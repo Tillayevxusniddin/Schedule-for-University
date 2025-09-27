@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block title %}Ma'lumotlarni Boshqarish - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">🛠️ Ma'lumotlarni Boshqarish</h1>
+        <p class="mb-0 text-muted">Tizim ma'lumotlarini boshqarish va tahrirlash</p>
+    </div>
+    <div>
+        <a href="{% url 'dashboard:admin_dashboard' %}" class="btn btn-secondary">
+            ← Admin Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Statistics Overview -->
+<div class="row mb-4">
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Fakultetlar</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.faculties }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Guruhlar</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.groups }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">O'qituvchilar</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.teachers }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Talabalar</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.students }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+        <div class="card border-left-danger shadow h-100 py-2">
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Fanlar</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.lessons }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+        <div class="card border-left-dark shadow h-100 py-2">
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="text-xs font-weight-bold text-dark text-uppercase mb-1">Xonalar</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.rooms }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Management Cards -->
+<div class="row">
+    <div class="col-lg-6 col-xl-4 mb-4">
+        <div class="card border-left-primary shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">🏛️ Fakultetlar</h5>
+                    <span class="badge bg-primary">{{ stats.faculties }}</span>
+                </div>
+                <p class="card-text">Fakultetlarni qo'shish, tahrirlash va o'chirish</p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'dashboard:faculty_add' %}" class="btn btn-sm btn-outline-primary">+ Qo'shish</a>
+                    <a href="{% url 'dashboard:faculty_list' %}" class="btn btn-sm btn-primary">Boshqarish</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 col-xl-4 mb-4">
+        <div class="card border-left-success shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">👥 Guruhlar</h5>
+                    <span class="badge bg-success">{{ stats.groups }}</span>
+                </div>
+                <p class="card-text">O'quv guruhlarini qo'shish, tahrirlash va o'chirish</p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'dashboard:group_add' %}" class="btn btn-sm btn-outline-success">+ Qo'shish</a>
+                    <a href="{% url 'dashboard:group_list' %}" class="btn btn-sm btn-success">Boshqarish</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 col-xl-4 mb-4">
+        <div class="card border-left-info shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">👨‍🏫 O'qituvchilar</h5>
+                    <span class="badge bg-info">{{ stats.teachers }}</span>
+                </div>
+                <p class="card-text">O'qituvchilarni qo'shish, tahrirlash va o'chirish</p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'dashboard:teacher_add' %}" class="btn btn-sm btn-outline-info">+ Qo'shish</a>
+                    <a href="{% url 'dashboard:teacher_list' %}" class="btn btn-sm btn-info">Boshqarish</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 col-xl-4 mb-4">
+        <div class="card border-left-warning shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">👨‍🎓 Talabalar</h5>
+                    <span class="badge bg-warning">{{ stats.students }}</span>
+                </div>
+                <p class="card-text">Talabalarni qo'shish, tahrirlash va o'chirish</p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'dashboard:student_add' %}" class="btn btn-sm btn-outline-warning">+ Qo'shish</a>
+                    <a href="{% url 'dashboard:student_list' %}" class="btn btn-sm btn-warning">Boshqarish</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 col-xl-4 mb-4">
+        <div class="card border-left-danger shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">📚 Fanlar</h5>
+                    <span class="badge bg-danger">{{ stats.lessons }}</span>
+                </div>
+                <p class="card-text">Fanlarni qo'shish, tahrirlash va o'chirish</p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'dashboard:lesson_add' %}" class="btn btn-sm btn-outline-danger">+ Qo'shish</a>
+                    <a href="{% url 'dashboard:lesson_list' %}" class="btn btn-sm btn-danger">Boshqarish</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 col-xl-4 mb-4">
+        <div class="card border-left-dark shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">🏫 Xonalar</h5>
+                    <span class="badge bg-dark">{{ stats.rooms }}</span>
+                </div>
+                <p class="card-text">Xonalarni qo'shish, tahrirlash va o'chirish</p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'dashboard:room_add' %}" class="btn btn-sm btn-outline-dark">+ Qo'shish</a>
+                    <a href="{% url 'dashboard:room_list' %}" class="btn btn-sm btn-dark">Boshqarish</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Schedule Management Section -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-left-primary shadow">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h5 class="card-title mb-2">📅 Dars Jadvali Boshqaruvi</h5>
+                        <p class="card-text">Dars jadvallarini qo'shish, tahrirlash va o'chirish. Jadval konfliktlarini tekshirish.</p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted">
+                                    <strong>Jami jadvallar:</strong> {{ stats.schedules }}<br>
+                                    <strong>Faol jadvallar:</strong> {{ stats.active_schedules }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'dashboard:schedule_add' %}" class="btn btn-outline-primary">+ Jadval Qo'shish</a>
+                            <a href="{% url 'dashboard:schedule_list' %}" class="btn btn-primary">Jadvallarni Boshqarish</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">🔗 Tezkor Havolalar</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'dashboard:calendar' %}" class="btn btn-outline-info btn-sm w-100">📅 Jadval Kalendari</a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'dashboard:weekly' %}" class="btn btn-outline-success btn-sm w-100">📊 Haftalik Ko'rinish</a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/admin/" class="btn btn-outline-secondary btn-sm w-100">🔧 Django Admin</a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'core:search' %}" class="btn btn-outline-warning btn-sm w-100">🔍 Qidiruv</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

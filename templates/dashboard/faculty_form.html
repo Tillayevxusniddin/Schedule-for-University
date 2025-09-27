@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if action == 'add' %}
+        Yangi Fakultet Qo'shish
+    {% else %}
+        Fakultetni Tahrirlash
+    {% endif %} - Admin Panel
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">
+            {% if action == 'add' %}
+                ➕ Yangi Fakultet Qo'shish
+            {% else %}
+                ✏️ Fakultetni Tahrirlash
+            {% endif %}
+        </h1>
+        <p class="mb-0 text-muted">
+            {% if action == 'add' %}
+                Yangi fakultet ma'lumotlarini kiriting
+            {% else %}
+                Fakultet ma'lumotlarini o'zgartiring
+            {% endif %}
+        </p>
+    </div>
+    <div>
+        <a href="{% url 'dashboard:faculty_list' %}" class="btn btn-secondary">
+            ← Fakultetlar Ro'yxati
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-xl-6 col-lg-8">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    🏛️ Fakultet Ma'lumotlari
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Fakultet Nomi <span class="text-danger">*</span></label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="name" 
+                               name="name" 
+                               value="{% if faculty %}{{ faculty.name }}{% endif %}"
+                               placeholder="Masalan: Informatika va Axborot Texnologiyalari"
+                               required>
+                        <div class="form-text">Fakultetning to'liq nomini kiriting</div>
+                    </div>
+                    
+                    {% if faculty %}
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Yaratilgan Sana</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       value="{{ faculty.created_at|date:'d.m.Y H:i' }}" 
+                                       readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Oxirgi O'zgarish</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       value="{{ faculty.updated_at|date:'d.m.Y H:i' }}" 
+                                       readonly>
+                            </div>
+                        </div>
+                        
+                        <!-- Statistics for existing faculty -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <h6>📊 Fakultet Statistikasi</h6>
+                                <div class="row">
+                                    <div class="col-sm-3">
+                                        <div class="text-center p-2 border rounded">
+                                            <div class="h5 text-info">{{ faculty.teachers.count }}</div>
+                                            <small class="text-muted">O'qituvchilar</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="text-center p-2 border rounded">
+                                            <div class="h5 text-success">{{ faculty.students.count }}</div>
+                                            <small class="text-muted">Talabalar</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="text-center p-2 border rounded">
+                                            <div class="h5 text-warning">{{ faculty.groups.count }}</div>
+                                            <small class="text-muted">Guruhlar</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="text-center p-2 border rounded">
+                                            <div class="h5 text-danger">{{ faculty.lessons.count }}</div>
+                                            <small class="text-muted">Fanlar</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'dashboard:faculty_list' %}" class="btn btn-secondary">
+                            Bekor qilish
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            {% if action == 'add' %}
+                                ➕ Qo'shish
+                            {% else %}
+                                💾 Saqlash
+                            {% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Help Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">💡 Maslahatlar</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Fakultet nomi uchun maslahatlar:</h6>
+                        <ul class="list-unstyled">
+                            <li>• To'liq va aniq nom kiriting</li>
+                            <li>• Qisqartmalardan saqlaning</li>
+                            <li>• Rasmiy nom ishlatishga harakat qiling</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Misollar:</h6>
+                        <ul class="list-unstyled">
+                            <li>• Informatika va Axborot Texnologiyalari</li>
+                            <li>• Iqtisodiyot va Menejment</li>
+                            <li>• Xorijiy Tillar</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

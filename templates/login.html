@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Tizimga kirish{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow-lg border-0">
+            <div class="card-body p-5">
+                <h2 class="card-title text-center mb-4">Kirish</h2>
+                
+                {% if form.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        Login yoki parol xato. Iltimos, qayta urinib ko'ring.
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Foydalanuvchi nomi (login)</label>
+                        <input type="text" name="username" class="form-control form-control-lg" id="id_username" required autofocus>
+                    </div>
+                    <div class="mb-4">
+                        <label for="id_password" class="form-label">Parol</label>
+                        <input type="password" name="password" class="form-control form-control-lg" id="id_password" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">Kirish</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

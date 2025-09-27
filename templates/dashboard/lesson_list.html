@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">📚 {{ title }}</h1>
+        <p class="mb-0 text-muted">Fanlarni ko'rish va boshqarish</p>
+    </div>
+    <div>
+        <a href="{% url 'dashboard:admin_manage' %}" class="btn btn-secondary me-2">
+            ← Boshqarish Paneli
+        </a>
+        <a href="{% url 'dashboard:lesson_add' %}" class="btn btn-primary">
+            + Yangi Fan
+        </a>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-8">
+                <input type="text" name="search" class="form-control" 
+                       placeholder="Fan nomi, fakultet yoki fan turi bo'yicha qidiring..." 
+                       value="{{ search_query }}">
+            </div>
+            <div class="col-md-4">
+                <div class="d-grid gap-2 d-md-flex">
+                    <button type="submit" class="btn btn-primary">🔍 Qidiruv</button>
+                    {% if search_query %}
+                        <a href="{% url 'dashboard:lesson_list' %}" class="btn btn-outline-secondary">Tozalash</a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lessons List -->
+<div class="card shadow">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">
+            Fanlar ro'yxati 
+            {% if page_obj.paginator.count %}
+                ({{ page_obj.paginator.count }} ta)
+            {% endif %}
+        </h6>
+    </div>
+    <div class="card-body">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-bordered" id="lessonsTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Fan nomi</th>
+                            <th>Fan turi</th>
+                            <th>Kreditlar</th>
+                            <th>Fakultet</th>
+                            <th>O'qituvchilar soni</th>
+                            <th>Yaratilgan vaqt</th>
+                            <th>Amallar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for lesson in page_obj %}
+                            <tr>
+                                <td>
+                                    <strong>{{ lesson.name }}</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ lesson.get_lesson_type_display }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">{{ lesson.credits }} kredit</span>
+                                </td>
+                                <td>{{ lesson.faculty.name|truncatechars:30 }}</td>
+                                <td>
+                                    <span class="badge bg-primary">{{ lesson.teachers.count }} ta</span>
+                                </td>
+                                <td>{{ lesson.created_at|date:"d.m.Y H:i" }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'dashboard:lesson_edit' lesson.pk %}" 
+                                           class="btn btn-outline-primary" title="Tahrirlash">
+                                            ✏️
+                                        </a>
+                                        <a href="{% url 'dashboard:lesson_delete' lesson.pk %}" 
+                                           class="btn btn-outline-danger" title="O'chirish">
+                                            🗑️
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+                <nav aria-label="Lessons pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}">Birinchi</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Oldingi</a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Keyingi</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}">Oxirgi</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                <p class="text-muted">
+                    {% if search_query %}
+                        "{{ search_query }}" bo'yicha qidiruv natijasi topilmadi.
+                    {% else %}
+                        Hozir fanlar ro'yxati bo'sh.
+                    {% endif %}
+                </p>
+                <a href="{% url 'dashboard:lesson_add' %}" class="btn btn-primary">
+                    + Birinchi Fanni Qo'shish
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card border-left-primary">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Jami Fanlar</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ page_obj.paginator.count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-book fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-left-success">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Ma'ruza Fanlari</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {% if page_obj %}{{ page_obj.paginator.count }}{% else %}0{% endif %}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-chalkboard-teacher fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-left-info">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Laboratoriya Fanlari</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {% if page_obj %}{{ page_obj.paginator.count }}{% else %}0{% endif %}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-flask fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-left-warning">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Sahifalar</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ page_obj.paginator.num_pages }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-file-alt fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
